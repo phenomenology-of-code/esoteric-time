@@ -1,2 +1,7 @@
 build
-.lock-waf_darwin_build
+.lock-waf_*
+node_modules
+pebble-logs.txt
+.pebble-logs.pid
+*.pbw
+.DS_Store

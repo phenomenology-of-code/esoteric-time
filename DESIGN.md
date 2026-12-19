@@ -10,7 +10,7 @@ Target: **emery** (Pebble Time 2, 200x228, 64-color) as the primary display.
 ## 1. Formats
 
 Let `sec_day = tm_hour * 3600 + tm_min * 60 + tm_sec` (0 … 86399), from the
-`struct tm` delivered by the tick timer, i.e. **local** time.
+`struct tm` returned by `localtime()` for the watch's current time, i.e. **local** time.
 
 | # | Name | Formula | Display | Example (13:45:30) |
 |---|------|---------|---------|--------------------|
@@ -51,6 +51,9 @@ a **random 30–60 s interval** to save battery.
 - Consequence: the displayed value can lag the true value by up to 60 s.
   Accepted (it is the requested trade-off). The progress bar moves in the same
   step.
+- **Tap to refresh**: subscribe with `accel_tap_service_subscribe()`; on tap,
+  recompute the displayed value, redraw, and re-arm the random timer so the
+  next automatic refresh is also 30–60 s away. Unsubscribe in `deinit()`.
 
 ---
 
@@ -77,8 +80,8 @@ bounds taken from layer_get_bounds(); positions below are the emery values.
   coordinates for both rectangular and round targets; the outer 20 px of the
   corners stay empty.
 - No buttons: Up/Down are the system timeline and Select opens the launcher.
-  Input is limited to phone settings (and optionally an accelerometer tap to
-  force a refresh — optional, see questions).
+  Input is limited to phone settings and an accelerometer tap that forces an
+  immediate refresh (recomputes the value and re-arms the random timer).
 
 ### Layout check (emery)
 
@@ -109,16 +112,12 @@ The format is chosen in the phone app's watchface settings.
   shows without waiting for the timer).
 
 **Phone side (pkjs):**
-Two implementation options (pick one — see open questions):
-- **A. Clay**: `pebble package install pebble-clay` + `config.js` with a
-  single `Select` component. Requires npm network access for the install.
-- **B. Self-contained**: `src/pkjs/index.js` opens a `data:text/html,...` config
-  page with `Pebble.openURL()`, parses the selection back in the
-  `webviewclosed` handler, saves to `localStorage`, and `sendAppMessage`s
-  `{ FORMAT }`. On `ready`, it re-sends the stored value. No external
-  dependency.
-
-Both send `FORMAT` on `ready` and on settings close.
+- **Clay**: `pebble package install pebble-clay` + `src/pkjs/config.js` with a
+  single `Select` component (one entry per format, values 0..3). Clay handles
+  the config page, persistence (`localStorage`), and decoding.
+- `src/pkjs/index.js`: on `ready` and on Clay's settings close, read the stored
+  format value and send `{ FORMAT }` via `Pebble.sendAppMessage()`.
+- The merged Settings payload maps the selected value onto the `FORMAT` key.
 
 **Other package.json changes:**
 - `"watchapp": { "watchface": true }` (currently `false` — the repo is
@@ -135,9 +134,9 @@ Both send `FORMAT` on `ready` and on settings close.
 |------|--------|
 | `package.json` | watchface flag, messageKeys, platforms decision |
 | `wscript` | none — already globs `src/c/**/*.c` and `src/pkjs/**/*.js` |
-| `src/c/esoteric.c` | rewritten: window, 4 text layers, progress-bar `Layer`, format math, timer, persistence, AppMessage |
-| `src/pkjs/index.js` | new — settings page, persistence on phone, send `FORMAT` |
-| `src/pkjs/config.js` | new — only if Clay (option A) |
+| `src/c/esoteric.c` | rewritten: window, 4 text layers, progress-bar `Layer`, format math, timer, tap refresh, persistence, AppMessage |
+| `src/pkjs/index.js` | new — Clay wiring: re-send stored `FORMAT` on `ready` and settings close |
+| `src/pkjs/config.js` | new — Clay config with one `Select` component for the format |
 | `DESIGN.md` | this document |
 
 Resource/GPath allocation: no images or fonts bundled; all text uses system
@@ -158,7 +157,9 @@ init/deinit in `init()`/`deinit()`; timer cancelled in `deinit()`.
 3. Check screenshots against the skill's visual checklist (no cropping, centered,
    correct colors, readable, correct numbers for the current time).
 4. Confirm the timer fires: `pebble logs` shows a redraw log line each 30–60 s.
-5. Run `create_app_icons.py` for store icons (optional, at delivery).
+5. Confirm tap-to-refresh: `pebble emu-tap --emulator emery` triggers an
+   immediate redraw (log line + updated value in a screenshot).
+6. Run `create_app_icons.py` for store icons (optional, at delivery).
 
 **Environment note:** the `pebble` tool currently fails to start inside the
 agent's nono sandbox because it needs `~/Library/Application Support/Pebble SDK`
@@ -167,9 +168,4 @@ from a human, or run in a session with that directory granted.
 
 ---
 
-## 7. Open questions
 
-1. **Settings mechanism**: option A (Clay, needs `pebble package install` from
-   npm) or option B (self-contained HTML page in pkjs, no deps)?
-2. **Tap to refresh**: optional accelerometer tap that forces an immediate
-   redraw (nice for a stale value). Include or skip?

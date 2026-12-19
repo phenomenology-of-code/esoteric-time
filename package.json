@@ -2,12 +2,19 @@
   "name": "esoteric-time",
   "author": "MakeAwesomeHappen",
   "version": "1.0.0",
-  "keywords": ["pebble-app"],
+  "keywords": [
+    "pebble-app"
+  ],
   "private": true,
-  "dependencies": {},
+  "dependencies": {
+    "@rebble/clay": "^1.1.0"
+  },
   "pebble": {
     "displayName": "esoteric",
     "uuid": "6310fa3f-f177-43f7-ace1-063b12a3dc46",
+    "capabilities": [
+      "configurable"
+    ],
     "sdkVersion": "3",
     "enableMultiJS": true,
     "targetPlatforms": [

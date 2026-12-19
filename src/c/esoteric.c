@@ -131,6 +131,23 @@ static void prv_update_display(void) {
   layer_mark_dirty(s_bar_layer);
 }
 
+static void prv_save_format(int format) {
+  persist_write_int(KEY_FORMAT, format);
+}
+
+static void prv_inbox_received_callback(DictionaryIterator *iterator, void *context) {
+  Tuple *format_tuple = dict_find(iterator, MESSAGE_KEY_FORMAT);
+  if (format_tuple) {
+    int fresh = (int)format_tuple->value->int32;
+    if (fresh >= 0 && fresh < FORMAT_COUNT) {
+      s_format = fresh;
+      prv_save_format(s_format);
+      prv_update_display();
+      APP_LOG(APP_LOG_LEVEL_INFO, "format set to %d", s_format);
+    }
+  }
+}
+
 static void prv_refresh_cb(void *context) {
   s_refresh_timer = NULL;
   prv_update_display();
@@ -195,12 +212,19 @@ static void prv_window_unload(Window *window) {
 static void prv_init(void) {
   srand(time(NULL));
 
+  int saved = persist_exists(KEY_FORMAT) ? persist_read_int(KEY_FORMAT) : FORMAT_SINCE_MIDNIGHT;
+  if (saved < 0 || saved >= FORMAT_COUNT) saved = FORMAT_SINCE_MIDNIGHT;
+  s_format = saved;
+
   s_window = window_create();
   window_set_window_handlers(s_window, (WindowHandlers) {
     .load = prv_window_load,
     .unload = prv_window_unload,
   });
   window_stack_push(s_window, true);
+
+  app_message_register_inbox_received(prv_inbox_received_callback);
+  app_message_open(64, 64);
 
   accel_tap_service_subscribe(prv_tap_handler);
   s_refresh_timer = app_timer_register(prv_refresh_delay(), prv_refresh_cb, NULL);
@@ -212,6 +236,7 @@ static void prv_deinit(void) {
     s_refresh_timer = NULL;
   }
   accel_tap_service_unsubscribe();
+  app_message_deregister_callbacks();
   window_destroy(s_window);
 }
 

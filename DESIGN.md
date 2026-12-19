@@ -70,7 +70,7 @@ bounds taken from layer_get_bounds(); positions below are the emery values.
 |---------|------|--------|
 | Background | full | black (`GColorBlack`) |
 | Format label | (8, 18, 184, 20) | centered, uppercase, small font, accent color. `SINCE MIDNIGHT` / `TO MIDNIGHT` / `DECIMAL TIME` / `SI TIME` |
-| Main value | (0, 72, 200, 56) | centered, `FONT_LECO_48`, white |
+| Main value | (0, 72, 200, 56) | centered, `FONT_KEY_LECO_42_NUMBERS` (no LECO 48 exists in the SDK — 42 or 60), white |
 | Unit suffix | (8, 132, 184, 20) | centered, small font, light gray. `s` / `ks` / `Ms` / empty for decimal |
 | Day progress bar | (20, 196, 160, 6) | track `GColorDarkGray`, fill = accent, width `160 * sec_day / 86400`, rounded 3 px |
 
@@ -87,7 +87,7 @@ bounds taken from layer_get_bounds(); positions below are the emery values.
 
 ```
 label    18 → 38      ✓
-value    72 → 128     ✓  (56 px high box; FONT_LECO_48 line ≈ 56)
+value    72 → 128     ✓  (56 px high box; LECO 42 line ≈ 48)
 unit    132 → 152     ✓
 bar     196 → 202     ✓  (26 px bottom margin)
 ```

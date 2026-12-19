@@ -11,15 +11,13 @@
     "sdkVersion": "3",
     "enableMultiJS": true,
     "targetPlatforms": [
-      "emery",
-      "flint",
-      "gabbro"
+      "emery"
     ],
     "watchapp": {
-      "watchface": false
+      "watchface": true
     },
     "messageKeys": [
-      "dummy"
+      "FORMAT"
     ],
     "resources": {
       "media": []

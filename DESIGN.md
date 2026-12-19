@@ -3,7 +3,7 @@
 A Pebble watchface that shows the current time in unusual formats. The user picks
 one format in the watchface settings on the phone.
 
-Target: **emery** (Pebble Time 2, 200x228, 64-color) as the primary display.
+Target: **emery** (Pebble Time 2, 200x228, 64-color) only for now.
 
 ---
 
@@ -120,9 +120,11 @@ The format is chosen in the phone app's watchface settings.
 - The merged Settings payload maps the selected value onto the `FORMAT` key.
 
 **Other package.json changes:**
-- `"watchapp": { "watchface": true }` (currently `false` — the repo is
-  currently configured as a watchapp, not a watchface).
+- `"watchapp": { "watchface": true }` (currently `false` — the repo was
+  configured as a watchapp, not a watchface).
 - `"messageKeys": ["FORMAT"]` (replacing the unused `"dummy"`).
+- `"targetPlatforms": ["emery"]` (trimmed from emery/flint/gabbro; the layout is
+  emery-only for now, other platforms can be a second pass).
 - `enableMultiJS` is already `true`.
 - No extra `capabilities` needed.
 
@@ -132,7 +134,7 @@ The format is chosen in the phone app's watchface settings.
 
 | File | Change |
 |------|--------|
-| `package.json` | watchface flag, messageKeys, platforms decision |
+| `package.json` | watchface flag, messageKeys, targetPlatforms |
 | `wscript` | none — already globs `src/c/**/*.c` and `src/pkjs/**/*.js` |
 | `src/c/esoteric.c` | rewritten: window, 4 text layers, progress-bar `Layer`, format math, timer, tap refresh, persistence, AppMessage |
 | `src/pkjs/index.js` | new — Clay wiring: re-send stored `FORMAT` on `ready` and settings close |
